@@ -1,0 +1,8 @@
+{
+  "name": "گاه‌شمار — پلنر هوشمند جلالی",
+  "description": "وب‌اپلیکیشن تقویم‌محور جلالی با معادل میلادی و قمری، مدیریت رویدادها و وظایف روزانه، و مناسبت‌های رسمی ایران",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

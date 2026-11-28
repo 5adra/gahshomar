@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile document for an authenticated planner user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name.",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address (PII restricted to owner).",
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Optional avatar URL.",
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial profile creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last profile update."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "PlannerItem": {
+      "title": "PlannerItem",
+      "description": "A Jalali calendar event or task belonging to a user, supporting recurrence, subtasks, Pomodoro focus tracking, and manual postponement tags.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Document ID of the planner item.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["event", "task"],
+          "description": "Item kind: scheduled event or checkable task."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the event or task.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "dateKey": {
+          "type": "string",
+          "description": "Canonical Jalali date YYYY-MM-DD.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Optional start time HH:MM.",
+          "maxLength": 5,
+          "pattern": "^(\\d{2}:\\d{2})?$"
+        },
+        "endTime": {
+          "type": "string",
+          "description": "Optional end time HH:MM.",
+          "maxLength": 5,
+          "pattern": "^(\\d{2}:\\d{2})?$"
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Completion status for non-recurring tasks."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["work", "personal", "education", "finance", "birthday"],
+          "description": "Color-coded category."
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["normal", "important", "urgent"],
+          "description": "Three-stage priority level."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional supplementary notes.",
+          "maxLength": 2000
+        },
+        "recurrence": {
+          "type": "object",
+          "description": "Optional recurrence configuration (frequency: none|daily|weekly|biweekly|monthly|yearly, optional daysOfWeek, optional untilDateKey)."
+        },
+        "completedOccurrenceKeys": {
+          "type": "array",
+          "description": "Bounded list (max 200) of Jalali dateKeys where a recurring task occurrence was completed."
+        },
+        "subtasks": {
+          "type": "array",
+          "description": "Bounded list (max 30) of subtask objects {id, title, done}."
+        },
+        "focusedMinutes": {
+          "type": "number",
+          "description": "Total Pomodoro focus minutes logged on this item."
+        },
+        "postponedFromDateKey": {
+          "type": "string",
+          "description": "Optional Jalali dateKey from which this item was manually postponed to tomorrow.",
+          "maxLength": 10,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$"
+        },
+        "reminderMinutesBefore": {
+          "type": "integer",
+          "description": "Optional reminder lead time in minutes before item start (-1 disables reminder, 0..10080 minutes before)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "kind",
+        "title",
+        "dateKey",
+        "completed",
+        "category",
+        "priority",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/PlannerItem" },
+      "description": "User-owned Jalali calendar events and tasks."
+    }
+  }
+}
