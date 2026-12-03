@@ -110,6 +110,9 @@ define(['./workbox-a454db71'], (function (workbox) { 'use strict';
     "url": "assets/index-BV4GDwW6.js",
     "revision": null
   }, {
+    "url": "assets/aistudio/image_87206481.png",
+    "revision": null
+  }, {
     "url": "apple-touch-icon.png",
     "revision": "e7a1fdb3412b5500e44312c1abfacc1a"
   }, {
